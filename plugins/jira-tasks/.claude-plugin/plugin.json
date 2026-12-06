@@ -1,0 +1,9 @@
+{
+  "name": "jira-tasks",
+  "version": "1.0.0",
+  "description": "Legge i task da Jira (Cloud o Data Center) tramite JQL e li riassume",
+  "author": {
+    "name": "Franco Prudente"
+  },
+  "keywords": ["jira", "task", "issue", "jql"]
+}
