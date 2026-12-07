@@ -6,7 +6,7 @@ Marketplace di plugin e skill per Claude Code.
 
 | Plugin | Cosa fa |
 |---|---|
-| `jira-tasks` | Legge i task da Jira (Cloud o Data Center) con JQL, in sola lettura |
+| `jira-tasks` | Legge i task da Jira con JQL tramite il connettore Atlassian, in sola lettura |
 | `jira-wishlist` | Trasforma un progetto Jira usato come lista dei desideri (un task per regalo) in un piano d'acquisto: miglior prezzo e come comprarlo, con ricerca affidata a subagenti Haiku/Sonnet/Opus |
 
 ## Installazione
@@ -28,7 +28,7 @@ Oppure in linguaggio naturale: "trova il miglior prezzo per i regali nel progett
 
 Come funziona:
 
-1. **Lettura** dei task da Jira: tramite il connettore Atlassian se disponibile, altrimenti con lo script incluso (stesse variabili d'ambiente di `jira-tasks`).
+1. **Lettura** dei task da Jira tramite il connettore Atlassian.
 2. **Smistamento**: i task che non sono da comprare (es. un disegno) vengono messi da parte; per gli altri l'orchestratore sceglie il modello — **Haiku** se c'è un codice prodotto esatto, **Sonnet** per i casi normali, **Opus** per articoli vaghi, rari o da collezione.
 3. **Ricerca in parallelo**: un subagente `product-researcher` per task cerca il prodotto esatto, confronta le offerte (prezzo + spedizione), verifica le pagine e scrive un JSON.
 4. **Report**: `build_report.py` unisce i risultati in una pagina HTML (pubblicata come artifact quando possibile) con il totale, la miglior offerta per ogni regalo, come acquistarla e gli avvisi.
@@ -37,15 +37,17 @@ Il plugin non compra nulla e non modifica Jira; può commentare i task con la mi
 
 Variabili opzionali: `WISHLIST_JIRA_PROJECT` (progetto di default), `WISHLIST_COUNTRY` (paese, default `IT`).
 
-## Configurazione di jira-tasks
+## Requisito: connettore Atlassian
 
-Imposta le variabili d'ambiente (shell oppure `~/.claude/settings.json` sotto `"env"`):
+Entrambi i plugin leggono Jira tramite il **connettore Atlassian** (claude.ai → Impostazioni → Connettori), con il tuo accesso: nessun token o variabile d'ambiente da configurare.
 
-- `JIRA_BASE_URL`, es. `https://azienda.atlassian.net`
-- Cloud: `JIRA_EMAIL` e `JIRA_API_TOKEN` (token da https://id.atlassian.com/manage-profile/security/api-tokens)
-- Data Center: `JIRA_PAT`
+Il connettore può anche creare, modificare, cambiare stato e commentare i task (sempre con conferma); non può eliminarli, quella resta un'operazione da fare in Jira.
 
 Poi chiedi a Claude, per esempio: "quali sono i miei task aperti su Jira?"
+
+## Principio del marketplace
+
+I plugin contengono solo ciò che strumenti e connettori standard non fanno già (orchestrazione, istruzioni, report). Tutto ciò che fa un connettore si fa con il connettore.
 
 ## Aggiungere un nuovo plugin
 

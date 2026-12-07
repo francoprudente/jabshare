@@ -5,24 +5,36 @@
   },
   "metadata": {
     "description": "Plugin e skill di Claude di Franco Prudente",
-    "version": "1.0.0"
+    "version": "1.1.0"
   },
   "plugins": [
     {
       "name": "jira-tasks",
       "source": "./plugins/jira-tasks",
-      "description": "Legge i task da Jira (Cloud o Data Center) tramite JQL e li riassume",
-      "version": "1.0.0",
+      "description": "Legge i task da Jira tramite il connettore Atlassian, con JQL, e li riassume",
+      "version": "1.1.0",
       "category": "productivity",
-      "keywords": ["jira", "task", "issue", "jql"]
+      "keywords": [
+        "jira",
+        "task",
+        "issue",
+        "jql"
+      ]
     },
     {
       "name": "jira-wishlist",
       "source": "./plugins/jira-wishlist",
       "description": "Legge una wishlist da Jira, affida la ricerca di ogni prodotto a subagenti Haiku/Sonnet/Opus e produce un report con il miglior prezzo e come acquistarlo",
-      "version": "1.0.0",
+      "version": "1.1.0",
       "category": "productivity",
-      "keywords": ["jira", "wishlist", "regali", "shopping", "prezzi", "subagent"]
+      "keywords": [
+        "jira",
+        "wishlist",
+        "regali",
+        "shopping",
+        "prezzi",
+        "subagent"
+      ]
     }
   ]
 }

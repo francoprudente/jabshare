@@ -21,21 +21,19 @@ explicit confirmation from the user.
 
 ## 2. Read the tasks from Jira
 
-Use whichever is available, in this order:
+Use the **Atlassian connector** (`mcp__Atlassian__*` tools):
 
-1. **Atlassian MCP tools** (e.g. `searchJiraIssuesUsingJql` with `view: "evidence"`, which
-   returns descriptions). Get the `cloudId` from `getAccessibleAtlassianResources` if needed.
-2. **The bundled script** (REST API, standard library only):
-   ```bash
-   python3 "${CLAUDE_PLUGIN_ROOT}/skills/jira-wishlist/scripts/fetch_tasks.py" \
-     --jql 'project = REGALI AND statusCategory != Done ORDER BY rank ASC' > "$WORK/tasks.json"
-   ```
-   It needs `JIRA_BASE_URL` plus `JIRA_EMAIL` + `JIRA_API_TOKEN` (Cloud) or `JIRA_PAT`
-   (Data Center) — the same variables as the `jira-tasks` plugin. If one is missing, tell the
-   user which; never ask them to paste a token in the chat.
+- `getAccessibleAtlassianResources` once for the `cloudId` (or the site hostname).
+- `searchJiraIssuesUsingJql` with the JQL above and `view: "evidence"`, which returns the
+  descriptions; page with `nextPageToken` until `isLast`.
+- Add `"comment"` to `fields` only if the descriptions point to details in the comments.
 
-Save the tasks as `$WORK/tasks.json`: a list of `{key, summary, description, status, url, comments}`.
-If you used MCP, write that file yourself from the results.
+If the Atlassian tools are not available, tell the user to connect the Atlassian connector
+(claude.ai → Settings → Connectors) and stop. Never ask for an API token in the chat.
+
+Write the tasks to `$WORK/tasks.json` yourself: a list of
+`{key, summary, description, status, url, comments}`, where `url` is
+`https://<site>/browse/<KEY>`.
 
 ## 3. Triage: one model per task
 

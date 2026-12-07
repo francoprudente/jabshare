@@ -194,7 +194,7 @@ def card(t, r):
 
 def main():
     ap = argparse.ArgumentParser(description=__doc__)
-    ap.add_argument("--tasks", required=True, help="tasks.json from fetch_tasks.py or MCP")
+    ap.add_argument("--tasks", required=True, help="tasks.json written from the Atlassian connector results")
     ap.add_argument("--results", required=True, help="directory with one <KEY>.json per task")
     ap.add_argument("--out", required=True, help="output .html path")
     ap.add_argument("--title", default="Lista dei desideri")
