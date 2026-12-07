@@ -15,6 +15,14 @@
       "version": "1.0.0",
       "category": "productivity",
       "keywords": ["jira", "task", "issue", "jql"]
+    },
+    {
+      "name": "jira-wishlist",
+      "source": "./plugins/jira-wishlist",
+      "description": "Legge una wishlist da Jira, affida la ricerca di ogni prodotto a subagenti Haiku/Sonnet/Opus e produce un report con il miglior prezzo e come acquistarlo",
+      "version": "1.0.0",
+      "category": "productivity",
+      "keywords": ["jira", "wishlist", "regali", "shopping", "prezzi", "subagent"]
     }
   ]
 }

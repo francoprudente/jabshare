@@ -1,0 +1,9 @@
+{
+  "name": "jira-wishlist",
+  "version": "1.0.0",
+  "description": "Legge una lista di desideri da Jira (un task per regalo), affida la ricerca di ogni prodotto a subagenti Haiku/Sonnet/Opus e produce un report con il miglior prezzo e come acquistarlo",
+  "author": {
+    "name": "Franco Prudente"
+  },
+  "keywords": ["jira", "wishlist", "regali", "shopping", "prezzi", "subagent"]
+}
