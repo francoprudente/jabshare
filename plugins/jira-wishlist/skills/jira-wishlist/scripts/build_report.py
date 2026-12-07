@@ -59,9 +59,15 @@ def money(v, cur):
 def total(o):
     if o.get("total") is not None:
         return o["total"]
-    if o.get("price") is not None:
-        return o["price"] + (o.get("shipping") or 0)
-    return None
+    if o.get("price") is not None and o.get("shipping") is not None:
+        return o["price"] + o["shipping"]
+    return None  # shipping unknown: never present the bare price as a total
+
+
+def amount(o):
+    """Total when known, otherwise the item price (shipping still to add)."""
+    t = total(o)
+    return t if t is not None else o.get("price")
 
 
 def best(r):
@@ -90,7 +96,7 @@ def card(task, r):
     b = best(r)
     if b:
         ver = "" if b.get("verified") else " · prezzo non verificato sulla pagina"
-        out.append(f'<div class="best"><div class="price">{money(total(b), b.get("currency"))}</div>'
+        out.append(f'<div class="best"><div class="price">{money(amount(b), b.get("currency"))}{"" if total(b) is not None or amount(b) is None else " + spedizione"}</div>'
                    f'<div>{link(b.get("url"), b.get("shop") or "Negozio")} · {esc(b.get("channel"))} · '
                    f'{esc(b.get("condition"))} · {esc(b.get("availability"))}{esc(ver)}</div>'
                    f'<div class="muted">{esc(b.get("delivery") or "")}</div></div>')
@@ -100,7 +106,7 @@ def card(task, r):
         out.append(f"<p><b>Come acquistarlo:</b> {esc(r['how_to_buy'])}</p>")
     for w in (r.get("warnings") or []) + [f"Da confermare: {u}" for u in p.get("unconfirmed") or []]:
         out.append(f'<div class="warn">{esc(w)}</div>')
-    offers = sorted(r.get("offers") or [], key=lambda o: (total(o) is None, total(o) or 0))
+    offers = sorted(r.get("offers") or [], key=lambda o: (amount(o) is None, amount(o) or 0))
     if offers:
         rows = "".join(
             f"<tr><td>{link(o.get('url'), o.get('shop') or '—')}</td><td>{esc(o.get('seller') or '')}</td>"
@@ -138,7 +144,7 @@ def main():
     by_key = {t["key"]: t for t in tasks}
 
     buy, other = [], []
-    totals, verified = defaultdict(float), 0
+    totals, verified, no_ship = defaultdict(float), 0, 0
     for k in keys:
         t, r = by_key.get(k, {"key": k}), results.get(k)
         if r and r.get("category") == "non_acquistabile":
@@ -146,15 +152,16 @@ def main():
             continue
         buy.append((t, r))
         b = best(r) if r else None
-        if b and total(b) is not None:
-            totals[b.get("currency") or ""] += total(b)
+        if b and amount(b) is not None:
+            totals[b.get("currency") or ""] += amount(b)
             verified += bool(b.get("verified"))
+            no_ship += total(b) is None
     found = sum(1 for _, r in buy if r and best(r))
     tot = " + ".join(money(v, c) for c, v in totals.items()) or "—"
 
     parts = [f"<main><h1>{esc(a.title)}</h1><p class='sub'>Aggiornato al {date.today():%d/%m/%Y} · "
              "prezzi da ricontrollare al momento dell'acquisto</p><div class='stats'>",
-             f"<div class='stat'><b>{tot}</b><span>totale migliori offerte</span></div>",
+             f"<div class='stat'><b>{tot}</b><span>totale migliori offerte{f" ({no_ship} senza spedizione)" if no_ship else ""}</span></div>",
              f"<div class='stat'><b>{found}/{len(buy)}</b><span>regali con un'offerta</span></div>",
              f"<div class='stat'><b>{verified}</b><span>prezzi verificati sulla pagina</span></div>",
              f"<div class='stat'><b>{len(other)}</b><span>voci senza acquisto</span></div></div>"]
