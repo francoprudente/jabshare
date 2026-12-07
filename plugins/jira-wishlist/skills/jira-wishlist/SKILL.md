@@ -96,7 +96,8 @@ python3 "${CLAUDE_PLUGIN_ROOT}/skills/jira-wishlist/scripts/build_report.py" \
   --title "Lista regali — piano d'acquisto" --out "$WORK/wishlist-report.html"
 ```
 
-The script also writes `$WORK/wishlist-report.json` (all results merged). Then deliver it:
+The script also writes `$WORK/wishlist-report.json` (all results merged). The page follows the design system in
+`references/report-design.md` (mobile-first, light and dark); keep changes within its tokens. Then deliver it:
 - If an **Artifact** tool is available (claude.ai / Claude app), publish the HTML as an artifact.
 - Otherwise copy it to the user's working directory and give the path.
 
