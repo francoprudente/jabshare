@@ -1,43 +1,35 @@
 ---
 name: jira-tasks
-description: Read tasks and issues from Jira (Cloud or Data Center) with JQL. Use when the user asks for their Jira tasks, open issues, a sprint's tickets, a specific issue key (e.g. PROJ-123), or anything they call "task su Jira" / "i miei ticket".
+description: Read tasks and issues from Jira through the Atlassian connector, with JQL. Use when the user asks for their Jira tasks, open issues, a sprint's tickets, a specific issue key (e.g. PROJ-123), or anything they call "task su Jira" / "i miei ticket".
 ---
 
 # Jira tasks
 
-Read-only access to Jira through its REST API, using `scripts/jira_tasks.py` (Python 3, standard library only).
+Read-only access to Jira through the **Atlassian connector** (MCP tools named
+`mcp__Atlassian__*`, or the equivalent Atlassian tools in your client). No scripts, no API
+tokens: the connector uses the user's own Atlassian sign-in.
 
-## Configuration
+## Setup
 
-The script reads these environment variables:
+- If the Atlassian tools are not available, tell the user to connect the Atlassian connector
+  (claude.ai → Settings → Connectors) and stop. Never ask for an API token in the chat.
+- Get the site's `cloudId` once with `getAccessibleAtlassianResources` and reuse it. If the user
+  gives a Jira URL, its hostname works as `cloudId` too.
 
-| Variable | Required | Notes |
-|---|---|---|
-| `JIRA_BASE_URL` | yes | e.g. `https://yourcompany.atlassian.net` or your Data Center URL |
-| `JIRA_EMAIL` + `JIRA_API_TOKEN` | Cloud | API token from https://id.atlassian.com/manage-profile/security/api-tokens |
-| `JIRA_PAT` | Data Center | Personal Access Token (used instead of email + token) |
+## Operations
 
-If a variable is missing, the script says which one. Tell the user to set it in their shell or in `~/.claude/settings.json` under `"env"`. Never ask the user to paste a token into the chat.
+| Need | Connector tool |
+|---|---|
+| List tasks with JQL | `searchJiraIssuesUsingJql` (`view: "compact"` for lists, `"evidence"` when descriptions are needed; page with `nextPageToken`) |
+| One issue with description | `getJiraIssue` (`view: "evidence"`) |
+| Its comments | `executeRead` with `listJiraIssueComments` (find it with `discover` if needed) |
 
-## Usage
-
-```bash
-# My open tasks (default)
-python3 "${CLAUDE_PLUGIN_ROOT}/skills/jira-tasks/scripts/jira_tasks.py"
-
-# Any JQL
-python3 "${CLAUDE_PLUGIN_ROOT}/skills/jira-tasks/scripts/jira_tasks.py" --jql 'project = PROJ AND sprint in openSprints()'
-
-# One issue, with description and recent comments
-python3 "${CLAUDE_PLUGIN_ROOT}/skills/jira-tasks/scripts/jira_tasks.py" --issue PROJ-123
-
-# Raw JSON for further processing
-python3 "${CLAUDE_PLUGIN_ROOT}/skills/jira-tasks/scripts/jira_tasks.py" --json --max 100
-```
+The connector shows search results to the user in its own widget: summarise, do not re-list
+every row.
 
 ## Useful JQL
 
-- My open tasks: `assignee = currentUser() AND statusCategory != Done ORDER BY priority DESC, updated DESC`
+- My open tasks (default): `assignee = currentUser() AND statusCategory != Done ORDER BY priority DESC, updated DESC`
 - Current sprint: `project = PROJ AND sprint in openSprints()`
 - Overdue: `assignee = currentUser() AND duedate < now() AND statusCategory != Done`
 - Updated this week: `assignee = currentUser() AND updated >= startOfWeek()`
@@ -45,6 +37,9 @@ python3 "${CLAUDE_PLUGIN_ROOT}/skills/jira-tasks/scripts/jira_tasks.py" --json -
 ## How to answer
 
 1. Translate the user's request into JQL; default to "my open tasks".
-2. Run the script and present results grouped by status or priority: key, summary, status, due date.
+2. Run the search and present results grouped by status or priority: key, summary, status, due date.
 3. Point out overdue and high-priority items first.
-4. This skill only reads. Do not create, transition or comment on issues unless the user explicitly asks, and then confirm before doing it.
+4. This skill only reads. Do not create, edit, transition or comment on issues unless the user
+   explicitly asks, and then confirm before doing it — the connector can do all of these
+   (`createJiraIssue`, `editJiraIssue`, `transitionJiraIssue`, `addOrEditJiraIssueComment`).
+   The connector cannot **delete** issues: say so and let the user delete them in Jira.
